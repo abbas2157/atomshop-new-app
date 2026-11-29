@@ -3,16 +3,19 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/atom_models.dart';
+import '../../data/atom_reviews.dart';
 import '../../design/atom_text.dart';
 import '../../design/atom_tokens.dart';
 import '../../responsive/atom_responsive.dart';
 import '../../shell/atom_nav.dart';
 import '../../shell/atom_shell.dart';
 import '../../state/atom_catalogue_providers.dart';
+import '../../state/atom_reviews_providers.dart';
 import '../../widgets/atom_select_field.dart';
 import '../../widgets/atom_button.dart';
 import '../../widgets/atom_catalogue_widgets.dart';
 import '../../widgets/atom_network_image.dart';
+import '../../widgets/atom_stars.dart';
 import '../../widgets/atom_states.dart';
 import '../../widgets/atom_surfaces.dart';
 import '../../widgets/atom_text_field.dart';
@@ -320,7 +323,7 @@ class _CategoryHeader extends ConsumerWidget {
 }
 
 /// Dark brand header with the logo (canvas: "Brand page").
-class _BrandHeader extends StatelessWidget {
+class _BrandHeader extends ConsumerWidget {
   const _BrandHeader({required this.item, required this.gutter, required this.products});
 
   final CatalogueItem item;
@@ -330,7 +333,11 @@ class _BrandHeader extends StatelessWidget {
   final List<ProductCard>? products;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    // `api/app/brands/{slug}` already carries the brand's rating, so the
+    // header never calls the reviews endpoint to show stars.
+    final rating = ref.watch(brandRatingProvider(item.slug)).value;
+
     return Container(
       padding: EdgeInsets.fromLTRB(gutter, AtomSpace.sm, gutter, AtomSpace.lg),
       decoration: const BoxDecoration(
@@ -373,7 +380,33 @@ class _BrandHeader extends StatelessWidget {
                       ],
                     ),
                     const SizedBox(height: 2),
-                    Text('On easy monthly installments', style: AtomText.small.copyWith(color: AtomColors.onDark)),
+                    if (rating != null && !rating.isEmpty)
+                      Semantics(
+                        button: true,
+                        child: InkWell(
+                          onTap: () => AtomNav.reviews(context, type: ReviewTargetType.brand, id: item.id, name: item.title),
+                          borderRadius: BorderRadius.circular(8),
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(minHeight: 30),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                AtomStars(
+                                  value: rating.average,
+                                  size: 14,
+                                  count: rating.count,
+                                  showValue: true,
+                                  emptyColor: AtomColors.body,
+                                  labelColor: AtomColors.onDark,
+                                ),
+                                const Icon(Icons.chevron_right_rounded, size: 15, color: AtomColors.onDark),
+                              ],
+                            ),
+                          ),
+                        ),
+                      )
+                    else
+                      Text('On easy monthly installments', style: AtomText.small.copyWith(color: AtomColors.onDark)),
                   ],
                 ),
               ),

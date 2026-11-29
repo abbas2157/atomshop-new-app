@@ -4,6 +4,7 @@ import 'package:share_plus/share_plus.dart';
 
 import '../../data/atom_models.dart';
 import '../../data/atom_product_detail.dart';
+import '../../data/atom_reviews.dart';
 import '../../design/atom_text.dart';
 import '../../design/atom_tokens.dart';
 import '../../responsive/atom_responsive.dart';
@@ -14,8 +15,10 @@ import '../../utils/atom_format.dart';
 import '../../widgets/atom_button.dart';
 import '../../widgets/atom_page.dart';
 import '../../widgets/atom_network_image.dart';
+import '../../widgets/atom_stars.dart';
 import '../../widgets/atom_states.dart';
 import '../../widgets/atom_surfaces.dart';
+import '../reviews/atom_reviews_screen.dart';
 
 /// Product page with the plan builder (canvas: "Product and plan").
 ///
@@ -181,6 +184,12 @@ class _ProductViewState extends ConsumerState<_ProductView> {
                   ),
                   if (_p.shortDescription.isNotEmpty || _p.longDescription.isNotEmpty)
                     section(_Details(short: _p.shortDescription, long: _p.longDescription), top: AtomSpace.lg),
+                  // Nothing at all when nobody has reviewed this product.
+                  if (!_p.reviews.isEmpty)
+                    section(
+                      ReviewsSection(summary: _p.reviews, type: ReviewTargetType.product, id: _p.id, name: _p.title),
+                      top: AtomSpace.lg,
+                    ),
                   const SizedBox(height: AtomSpace.lg),
                 ],
               ),
@@ -280,6 +289,27 @@ class _TitleBlock extends StatelessWidget {
             ),
           ),
         Semantics(header: true, child: Text(product.title, style: AtomText.title.copyWith(fontSize: 22))),
+        // The server's average, on the page without a call of its own.
+        if (!product.reviews.isEmpty) ...[
+          const SizedBox(height: 4),
+          Semantics(
+            button: true,
+            child: InkWell(
+              onTap: () => openAtomReviews(context, type: ReviewTargetType.product, id: product.id, name: product.title),
+              borderRadius: BorderRadius.circular(8),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 32),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    AtomStars(value: product.reviews.average, size: 16, count: product.reviews.count, showValue: true),
+                    const Icon(Icons.chevron_right_rounded, size: 16, color: AtomColors.primary),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
         const SizedBox(height: AtomSpace.xs),
         Row(
           crossAxisAlignment: CrossAxisAlignment.baseline,

@@ -6,6 +6,7 @@ import '../data/atom_auth.dart';
 import '../data/atom_http.dart';
 import '../data/atom_offline_store.dart';
 import '../shell/atom_feedback.dart';
+import '../widgets/atom_proof_image.dart';
 
 /// Who is using the app. The app opens as a guest (owner decision
 /// 2026-10-28); signing in is needed only for orders, installments and
@@ -69,6 +70,9 @@ class AtomSessionNotifier extends AsyncNotifier<AtomSession> {
     await SessionManager.logout();
     // The profile copy kept for offline use belongs to that account.
     await AtomOfflineStore.delete('me');
+    // Review proof files belong to that account and open only with their
+    // token: drop the ones already in memory.
+    AtomProofImage.forget();
     state = const AsyncData(AtomSession.guest());
     // Keep receiving guest pushes on this phone.
     await FcmService.syncToken();

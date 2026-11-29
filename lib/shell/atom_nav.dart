@@ -5,6 +5,7 @@ import '../data/atom_auth.dart';
 import '../data/atom_models.dart';
 import '../data/atom_order.dart';
 import '../data/atom_product_detail.dart';
+import '../data/atom_reviews.dart';
 import '../screens/installments/atom_guest_plans_screen.dart';
 import '../screens/installments/atom_plans_screen.dart';
 import '../screens/account/atom_settings_screen.dart';
@@ -37,6 +38,8 @@ import '../screens/order/atom_order_placed_screen.dart';
 import '../screens/order/atom_order_screen.dart';
 import '../screens/placeholder/atom_placeholder_screen.dart';
 import '../screens/product/atom_product_screen.dart';
+import '../screens/reviews/atom_my_reviews_screen.dart';
+import '../screens/reviews/atom_reviews_screen.dart';
 import '../screens/sellers/atom_sellers_screen.dart';
 import '../screens/shop/atom_product_list_screen.dart';
 import '../screens/shop/atom_search_screen.dart';
@@ -155,6 +158,17 @@ abstract final class AtomNav {
   static Future<void> profile(BuildContext context) => _protected(context, const AtomProfileScreen());
 
   static Future<void> changePassword(BuildContext context) => _protected(context, const AtomPasswordScreen());
+
+  /// What they can review and what they have written. A review push lands
+  /// here: [orderId] / [orderType] scroll to the order that was completed,
+  /// [reviewUuid] rings the review that was shown or answered.
+  static Future<void> myReviews(BuildContext context, {int? orderId, String orderType = '', String reviewUuid = ''}) =>
+      _protected(context, AtomMyReviewsScreen(orderId: orderId, orderType: orderType, reviewUuid: reviewUuid));
+
+  /// Everyone's reviews of a seller, brand or product. Public, so guests
+  /// reach it too.
+  static Future<void> reviews(BuildContext context, {required ReviewTargetType type, required int id, required String name}) =>
+      _push(context, AtomReviewsScreen(type: type, id: id, name: name));
 
   /// What was made offline and is waiting to be sent (guests too).
   static Future<void> outbox(BuildContext context) => _push(context, const AtomOutboxScreen());

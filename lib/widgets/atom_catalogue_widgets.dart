@@ -6,6 +6,7 @@ import '../design/atom_tokens.dart';
 import '../responsive/atom_responsive.dart';
 import '../utils/atom_format.dart';
 import 'atom_network_image.dart';
+import 'atom_stars.dart';
 import 'atom_states.dart';
 import 'atom_surfaces.dart';
 
@@ -69,6 +70,12 @@ class AtomProductCard extends StatelessWidget {
                   if (product.brand.isNotEmpty) Text(product.brand, maxLines: 1, overflow: TextOverflow.ellipsis, style: AtomText.small),
                   const SizedBox(height: 2),
                   Text(product.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: AtomText.label.copyWith(height: 1.3)),
+                  // The server's rating comes with the card, so a grid of
+                  // products never calls the reviews endpoint.
+                  if (product.hasRating) ...[
+                    const SizedBox(height: 3),
+                    AtomStars(value: product.rating, size: 12, count: product.ratingCount),
+                  ],
                   const SizedBox(height: 6),
                   if (product.monthlyFrom != null)
                     Text.rich(TextSpan(children: [

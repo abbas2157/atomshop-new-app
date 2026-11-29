@@ -74,11 +74,31 @@ class _AtomShellState extends ConsumerState<AtomShell> {
   void initState() {
     super.initState();
     _welcomeOnce();
-    // A tapped push opens Notifications (or sign in, for a guest's phone).
-    FcmService.onNotificationTap = () {
+    // A tapped push opens the screen its payload names, and Notifications
+    // when it names none (or sign in, for a guest's phone).
+    FcmService.onNotificationTap = (data) {
       if (!mounted) return;
-      ref.read(atomSignedInProvider) ? AtomNav.notifications(context) : AtomNav.signIn(context);
+      if (!ref.read(atomSignedInProvider)) {
+        AtomNav.signIn(context);
+        return;
+      }
+      if (_openReviewPush(data)) return;
+      AtomNav.notifications(context);
     };
+  }
+
+  /// The three review pushes (`screen: reviews`). `review_invite` lands on
+  /// the order that was completed; `review_published` and `review_reply`
+  /// land on the review itself. Returns false for any other push.
+  bool _openReviewPush(Map<String, dynamic> data) {
+    if ('${data['screen'] ?? ''}'.trim().toLowerCase() != 'reviews') return false;
+    AtomNav.myReviews(
+      context,
+      orderId: int.tryParse('${data['order_id'] ?? ''}'),
+      orderType: '${data['order_type'] ?? ''}',
+      reviewUuid: '${data['review_uuid'] ?? ''}',
+    );
+    return true;
   }
 
   @override

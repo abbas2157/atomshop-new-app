@@ -12,6 +12,7 @@ import '../../shell/atom_feedback.dart';
 import '../../shell/atom_nav.dart';
 import '../../state/atom_account_providers.dart';
 import '../../state/atom_outbox.dart';
+import '../../state/atom_reviews_providers.dart';
 import '../../state/atom_session.dart';
 import '../../utils/atom_format.dart';
 import '../../widgets/atom_button.dart';
@@ -32,9 +33,15 @@ class AtomAccountScreen extends ConsumerWidget {
     final summary = ref.watch(accountSummaryProvider);
     final s = summary.value;
     final waiting = ref.watch(outboxProvider).length;
+    // The badge and the row itself come from the server: `waiting` counts
+    // the targets still open, and the row goes away when an admin switches
+    // reviews off.
+    final reviewsWaiting = ref.watch(reviewsWaitingProvider);
+    final reviewsOn = ref.watch(reviewsEnabledProvider);
 
     Future<void> refresh() async {
       refreshAccount(ref);
+      refreshReviews(ref);
       try {
         await ref.read(accountSummaryProvider.future);
       } catch (_) {
@@ -90,6 +97,8 @@ class AtomAccountScreen extends ConsumerWidget {
                     AccountMenuRow(Icons.receipt_long_outlined, 'Payment history', () => AtomNav.payments(context)),
                     AccountMenuRow(Icons.inventory_2_outlined, 'My orders', () => AtomNav.orders(context)),
                     AccountMenuRow(Icons.add_circle_outline_rounded, 'Custom orders and offers', () => AtomNav.customOrders(context)),
+                    if (reviewsOn)
+                      AccountMenuRow(Icons.rate_review_outlined, 'My reviews', () => AtomNav.myReviews(context), count: reviewsWaiting),
                     AccountMenuRow(Icons.notifications_none_rounded, 'Notifications', () => AtomNav.notifications(context),
                         count: s?.unreadNotifications ?? 0),
                     if (waiting > 0) AccountMenuRow(Icons.schedule_send_rounded, 'Waiting to send', () => AtomNav.outbox(context), count: waiting),

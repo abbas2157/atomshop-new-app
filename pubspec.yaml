@@ -51,6 +51,9 @@ dependencies:
   facebook_app_events: ^0.30.5
   app_tracking_transparency: ^2.0.6+1
   image_picker: ^1.2.4
+  # Review proof files: the allowed types are an admin setting and can
+  # include PDF, which image_picker cannot pick.
+  file_picker: ^13.4.1
   path_provider: ^2.1.6
   share_plus: ^13.3.1
   open_filex: ^5.0.0

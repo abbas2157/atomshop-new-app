@@ -238,7 +238,18 @@ class FcmService {
 
   static void _onLocalNotificationTap(NotificationResponse response) {
     debugPrint('[FCM] Local notification tapped — payload: ${response.payload}');
-    _openNotificationsScreen();
+    _openForTap(_decodePayload(response.payload));
+  }
+
+  /// The data a local notification carried, as it came off the message.
+  static Map<String, dynamic> _decodePayload(String? payload) {
+    if (payload == null || payload.isEmpty) return const {};
+    try {
+      final decoded = jsonDecode(payload);
+      return decoded is Map ? Map<String, dynamic>.from(decoded) : const {};
+    } catch (_) {
+      return const {};
+    }
   }
 
   static void _openFromMessage(RemoteMessage message) {
@@ -248,29 +259,34 @@ class FcmService {
       'body: ${notification?.body}',
     );
     debugPrint('[FCM] Data payload: ${message.data}');
-    _openNotificationsScreen();
+    _openForTap(message.data);
   }
 
-  static VoidCallback? _onNotificationTap;
-  static bool _pendingTap = false;
+  static void Function(Map<String, dynamic> data)? _onNotificationTap;
+  static Map<String, dynamic>? _pendingTap;
 
-  /// Set by the app shell. A tap that arrived before (the app was opened
-  /// from a notification) is delivered as soon as the handler is set.
-  static set onNotificationTap(VoidCallback? handler) {
+  /// Set by the app shell. The push's `data` is handed over so the shell
+  /// can open the screen it names (`screen`, `order_id`, `review_uuid`…)
+  /// instead of always opening Notifications.
+  ///
+  /// A tap that arrived before this was set (the app was opened from a
+  /// notification) is delivered as soon as the handler is set.
+  static set onNotificationTap(void Function(Map<String, dynamic> data)? handler) {
     _onNotificationTap = handler;
-    if (handler != null && _pendingTap) {
-      _pendingTap = false;
-      WidgetsBinding.instance.addPostFrameCallback((_) => handler());
+    final waiting = _pendingTap;
+    if (handler != null && waiting != null) {
+      _pendingTap = null;
+      WidgetsBinding.instance.addPostFrameCallback((_) => handler(waiting));
     }
   }
 
-  static void _openNotificationsScreen() {
+  static void _openForTap(Map<String, dynamic> data) {
     final open = _onNotificationTap;
     if (open == null) {
-      _pendingTap = true;
+      _pendingTap = data;
       return;
     }
-    WidgetsBinding.instance.addPostFrameCallback((_) => open());
+    WidgetsBinding.instance.addPostFrameCallback((_) => open(data));
   }
 
   static Future<String?> getToken() async {

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/atom_errors.dart';
+import '../../data/atom_reviews.dart';
 import '../../data/atom_sellers.dart';
 import '../../design/atom_text.dart';
 import '../../design/atom_tokens.dart';
@@ -10,6 +11,7 @@ import '../../shell/atom_shell.dart';
 import '../../state/atom_sellers_providers.dart';
 import '../../widgets/atom_button.dart';
 import '../../widgets/atom_network_image.dart';
+import '../../widgets/atom_stars.dart';
 import '../../widgets/atom_surfaces.dart';
 import '../info/atom_info_widgets.dart';
 
@@ -99,6 +101,9 @@ class SellerCard extends ConsumerWidget {
                   children: [
                     Text(s.name, maxLines: 2, overflow: TextOverflow.ellipsis, style: AtomText.subheading),
                     if (s.businessType.isNotEmpty) Text(s.businessType, style: AtomText.small),
+                    // Stars from the card's own `rating`; the reviews
+                    // endpoint is called only when they open the reviews.
+                    if (s.hasRating) SellerRatingLink(seller: s),
                   ],
                 ),
               ),
@@ -136,6 +141,34 @@ class SellerCard extends ConsumerWidget {
             ],
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// A seller's rating on a card, and the way in to their reviews.
+class SellerRatingLink extends StatelessWidget {
+  const SellerRatingLink({super.key, required this.seller});
+
+  final Seller seller;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      child: InkWell(
+        onTap: () => AtomNav.reviews(context, type: ReviewTargetType.seller, id: seller.id, name: seller.name),
+        borderRadius: BorderRadius.circular(8),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 30),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              AtomStars(value: seller.rating, size: 14, count: seller.ratingCount, showValue: true),
+              const Icon(Icons.chevron_right_rounded, size: 15, color: AtomColors.primary),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -189,7 +222,10 @@ class SellerTile extends StatelessWidget {
           ),
           const SizedBox(height: AtomSpace.xs),
           Text(s.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: AtomText.label),
-          if (s.location.isNotEmpty) Text(s.location, maxLines: 1, overflow: TextOverflow.ellipsis, style: AtomText.small),
+          if (s.hasRating)
+            AtomStars(value: s.rating, size: 13, count: s.ratingCount, showValue: true)
+          else if (s.location.isNotEmpty)
+            Text(s.location, maxLines: 1, overflow: TextOverflow.ellipsis, style: AtomText.small),
           const Spacer(),
           Text('${s.ordersDone} ${s.ordersDone == 1 ? 'order' : 'orders'} done', maxLines: 1, style: AtomText.small.copyWith(color: AtomColors.primary, fontWeight: FontWeight.w700)),
         ],

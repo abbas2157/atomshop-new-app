@@ -1,5 +1,6 @@
 import '../utils/atom_format.dart';
 import 'atom_models.dart';
+import 'atom_reviews.dart' show ReviewSummary;
 
 /// Product page data from GET api/products/{id}.
 ///
@@ -190,6 +191,7 @@ class ProductDetail {
     required this.plan,
     this.webUrl = '',
     this.inStock = true,
+    this.reviews = const ReviewSummary.empty(),
   });
 
   final int id;
@@ -212,6 +214,11 @@ class ProductDetail {
 
   /// False when sold out ("Out of Stock"): the page opens but cannot order.
   final bool inStock;
+
+  /// The server's `reviews` block: count, average and the spread. The page
+  /// shows stars from this, and only calls `api/reviews/product/{id}` when
+  /// the customer opens the reviews. A count of 0 means show nothing.
+  final ReviewSummary reviews;
 
   /// Cash price for the chosen storage (or the base price without storages).
   int priceFor(StorageOption? storage) => storage?.price ?? plan.cashPrice;
@@ -246,6 +253,7 @@ class ProductDetail {
       plan: ProductPlan.fromJson(_map(j['plan'])),
       webUrl: _webUrl(j),
       inStock: j['in_stock'] != false && _str(j['status']) != 'Out of Stock',
+      reviews: ReviewSummary.fromJson(j['reviews']),
     );
   }
 

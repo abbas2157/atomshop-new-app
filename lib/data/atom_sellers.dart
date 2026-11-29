@@ -73,6 +73,8 @@ class Seller {
     required this.memberSince,
     required this.memberSinceLabel,
     required this.whatsappUrl,
+    this.rating = 0,
+    this.ratingCount = 0,
   });
 
   final int id;
@@ -107,6 +109,13 @@ class Seller {
   /// Empty when the seller has no WhatsApp: hide "Chat with seller".
   final String whatsappUrl;
 
+  /// The server's average review score, 0 when nothing is published. A card
+  /// shows stars from this, so the directory never calls `api/reviews/*`.
+  final double rating;
+  final int ratingCount;
+
+  bool get hasRating => ratingCount > 0 && rating > 0;
+
   factory Seller.fromJson(Map<String, dynamic> j) {
     final name = _str(j['name']).trim();
     final sent = _str(j['initial']).trim();
@@ -126,7 +135,14 @@ class Seller {
       memberSince: _str(j['member_since']),
       memberSinceLabel: _str(j['member_since_label']),
       whatsappUrl: _str(j['whatsapp_url']),
+      rating: _rating(j['rating']),
+      ratingCount: _int(j['rating_count']),
     );
+  }
+
+  static double _rating(Object? v) {
+    if (v is num) return v.toDouble();
+    return double.tryParse(_str(v)) ?? 0;
   }
 }
 

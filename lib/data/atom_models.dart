@@ -21,6 +21,8 @@ class ProductCard {
     required this.monthlyFrom,
     required this.atompay,
     this.inStock = true,
+    this.rating = 0,
+    this.ratingCount = 0,
   });
 
   final int id;
@@ -37,6 +39,13 @@ class ProductCard {
   /// False for a sold-out product (shop lists include them, marked).
   final bool inStock;
 
+  /// The server's average, 0 when nothing is published. Cards show stars
+  /// from this, so a list never calls the reviews endpoint.
+  final double rating;
+  final int ratingCount;
+
+  bool get hasRating => ratingCount > 0 && rating > 0;
+
   factory ProductCard.fromJson(Map<String, dynamic> j) => ProductCard(
         id: _int(j['id']),
         title: _str(j['title']),
@@ -47,7 +56,14 @@ class ProductCard {
         monthlyFrom: j['monthly_from'] == null ? null : _int(j['monthly_from']),
         atompay: j['atompay'] == true,
         inStock: j['in_stock'] != false,
+        rating: _rating(j['rating']),
+        ratingCount: _int(j['rating_count']),
       );
+
+  static double _rating(Object? v) {
+    if (v is num) return v.toDouble();
+    return double.tryParse(_str(v)) ?? 0;
+  }
 }
 
 /// Category or brand tile (both come from the admin's App setup lists).
