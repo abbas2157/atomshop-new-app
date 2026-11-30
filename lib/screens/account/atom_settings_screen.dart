@@ -208,12 +208,13 @@ class _AtomSettingsScreenState extends ConsumerState<AtomSettingsScreen> {
               value: _pushLabel,
             ),
             if (signedIn) AccountMenuRow(Icons.inbox_outlined, 'Notification inbox', () => AtomNav.notifications(context)),
+            if (signedIn) AccountMenuRow(Icons.tune_rounded, 'Choose what we send', () => AtomNav.notificationSettings(context)),
           ],
         ),
         Padding(
           padding: const EdgeInsets.only(top: AtomSpace.xs),
           child: Text(
-            'We send order updates, payment reminders and receipts. Change what your phone shows in its settings.',
+            'Choose which of these Atomshop sends you above. Your phone\'s own settings decide whether it shows them.',
             style: AtomText.small,
           ),
         ),

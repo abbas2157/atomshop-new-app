@@ -813,6 +813,26 @@ class NotificationsPage {
   final int? nextPage;
 }
 
+/// One switch on Notification settings (GET/POST api/notifications/settings).
+/// The server owns the list and the words beside each switch, so a build that
+/// does not know a newer type simply doesn't draw it — and never turns it off.
+class NotificationPref {
+  const NotificationPref({required this.type, required this.label, required this.enabled});
+
+  final String type;
+  final String label;
+  final bool enabled;
+
+  NotificationPref toggled(bool on) => NotificationPref(type: type, label: label, enabled: on);
+
+  /// Anything the customer has never set is on, which is how everyone starts.
+  factory NotificationPref.fromJson(Map<String, dynamic> j) => NotificationPref(
+        type: _str(j['type']),
+        label: _str(j['label']),
+        enabled: j['enabled'] != false,
+      );
+}
+
 // ── API ───────────────────────────────────────────────────────────────────
 
 class AtomAccountApi {
@@ -1213,6 +1233,15 @@ class AtomAccountApi {
   Future<void> markNotificationRead(int id) => _http.post('notifications/$id/read');
 
   Future<void> markAllNotificationsRead() => _http.post('notifications/read-all');
+
+  /// The customer's own switches, with the words to show beside each.
+  Future<List<NotificationPref>> notificationSettings() async =>
+      _list(_map(await _http.get('notifications/settings'))['types'], NotificationPref.fromJson);
+
+  /// Saves only the switches passed, so a type this build does not know
+  /// cannot be turned off by leaving it out. Returns the server's new list.
+  Future<List<NotificationPref>> saveNotificationSettings(Map<String, bool> preferences) async =>
+      _list(_map(await _http.post('notifications/settings', {'preferences': preferences}))['types'], NotificationPref.fromJson);
 }
 
 final atomAccountApiProvider = Provider<AtomAccountApi>((ref) => AtomAccountApi(ref.watch(atomHttpProvider)));

@@ -9,6 +9,7 @@ import '../screens/installments/atom_guest_plans_screen.dart';
 import '../screens/installments/atom_plans_screen.dart';
 import '../screens/account/atom_settings_screen.dart';
 import '../screens/account/atom_custom_orders_screen.dart';
+import '../screens/account/atom_notification_settings_screen.dart';
 import '../screens/account/atom_notifications_screen.dart';
 import '../screens/account/atom_order_detail_screen.dart';
 import '../screens/account/atom_orders_screen.dart';
@@ -160,6 +161,8 @@ abstract final class AtomNav {
   static Future<void> outbox(BuildContext context) => _push(context, const AtomOutboxScreen());
 
   static Future<void> notifications(BuildContext context) => _protected(context, const AtomNotificationsScreen());
+
+  static Future<void> notificationSettings(BuildContext context) => _protected(context, const AtomNotificationSettingsScreen());
 
   /// Installments (no longer a tab): the signed-in plans, or the guest page.
   static Future<void> installments(BuildContext context) => _push(

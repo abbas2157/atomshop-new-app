@@ -33,6 +33,7 @@ void main() {
     expect(find.text('Sign in or create an account'), findsOneWidget);
     expect(find.text('Delete account'), findsNothing);
     expect(find.text('Change password'), findsNothing);
+    expect(find.text('Choose what we send'), findsNothing);
     await tester.scrollUntilVisible(find.text('© Atomshop.pk'), 300);
     expect(find.text('Sign out'), findsNothing);
     expect(find.text('Version 2.0.0 (build 25)'), findsOneWidget);
@@ -42,6 +43,7 @@ void main() {
     await open(tester, signedIn: true);
     expect(find.text('Change password'), findsOneWidget);
     expect(find.text('Delete account'), findsOneWidget);
+    expect(find.text('Choose what we send'), findsOneWidget);
     await tester.scrollUntilVisible(find.text('Sign out'), 300);
     expect(find.text('Sign out'), findsOneWidget);
   });
