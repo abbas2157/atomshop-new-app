@@ -102,6 +102,7 @@ class _AtomNotificationSettingsScreenState extends ConsumerState<AtomNotificatio
         'deal_closed' => 'When an order is settled early and closed.',
         'account_verified' => 'When your account is verified.',
         'review_published' => 'When a review you wrote is published.',
+        'broadcast' => 'Offers, new arrivals and news from Atomshop.',
         _ => '',
       };
 
@@ -111,6 +112,7 @@ class _AtomNotificationSettingsScreenState extends ConsumerState<AtomNotificatio
         'deal_closed' => Icons.handshake_outlined,
         'account_verified' => Icons.verified_user_outlined,
         'review_published' => Icons.star_outline_rounded,
+        'broadcast' => Icons.campaign_outlined,
         _ => Icons.notifications_none_rounded,
       };
 
