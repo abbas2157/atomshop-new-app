@@ -6,21 +6,6 @@
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
-	<key>FacebookAppID</key>
-	<string>2249660285429838</string>
-	<key>FacebookClientToken</key>
-	<string>0883216a73f1a4a5bf18590ce6e22a8b</string>
-	<key>FacebookDisplayName</key>
-	<string>Atomshop</string>
-	<key>NSUserTrackingUsageDescription</key>
-	<string>This identifier is used to measure how effective our ads are and to show you offers relevant to you.</string>
-	<key>SKAdNetworkItems</key>
-	<array>
-		<dict>
-			<key>SKAdNetworkIdentifier</key>
-			<string>v9wttpbfk9.skadnetwork</string>
-		</dict>
-	</array>
 	<key>CFBundleDisplayName</key>
 	<string>Atomshop</string>
 	<key>CFBundleExecutable</key>
@@ -39,14 +24,29 @@
 	<string>????</string>
 	<key>CFBundleVersion</key>
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
+	<key>FacebookAppID</key>
+	<string>2249660285429838</string>
+	<key>FacebookClientToken</key>
+	<string>0883216a73f1a4a5bf18590ce6e22a8b</string>
+	<key>FacebookDisplayName</key>
+	<string>Atomshop</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Atomshop uses the microphone when you speak a question to Ask Atom.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Atomshop lets you choose photos from your library for your profile picture, your CNIC verification, custom orders and offers.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
 	<string>Atomshop turns your spoken question to Ask Atom into text.</string>
-	<key>NSPhotoLibraryUsageDescription</key>
-    <string>Atomshop lets you choose photos from your library for your profile picture, your CNIC verification, custom orders and offers.</string>
+	<key>NSUserTrackingUsageDescription</key>
+	<string>This identifier is used to measure how effective our ads are and to show you offers relevant to you.</string>
+	<key>SKAdNetworkItems</key>
+	<array>
+		<dict>
+			<key>SKAdNetworkIdentifier</key>
+			<string>v9wttpbfk9.skadnetwork</string>
+		</dict>
+	</array>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>
